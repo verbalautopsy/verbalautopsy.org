@@ -87,9 +87,14 @@ for host in verbalautopsy.org www.verbalautopsy.org verbalautopsy.com www.verbal
 done
 
 # record <required|advised> <label> <type> <name> <text the record must contain>
+# Asks the domain's own name server, which holds the current records. Resolvers cache answers,
+# including "no such record", for minutes: on 2026-12-11 Tailscale's 100.100.100.100 and then
+# Cloudflare's 1.1.1.1 both served stale answers while DreamHost was adding the mail records.
 record() {
-  local level=$1 label=$2 type=$3 name=$4 text=$5 got
-  got=$(dig +short "$type" "$name" | tr '\n' ' ')
+  local level=$1 label=$2 type=$3 name=$4 text=$5 zone ns got
+  zone=$(awk -F. '{print $(NF-1) "." $NF}' <<<"$name")
+  ns=$(dig +short NS "$zone" @1.1.1.1 | head -n 1)
+  got=$(dig +short "$type" "$name" "@${ns:-1.1.1.1}" | tr '\n' ' ')
   if [[ $got == *"$text"* ]]; then
     pass "$label"
   elif [ "$level" = required ]; then
