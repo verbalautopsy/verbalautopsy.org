@@ -119,10 +119,47 @@ of the repository feed three web folders, and every replaced or deleted file is 
   with and without www). Each lasts 90 days and is renewed automatically before it expires; the
   first ones expire on 2027-03-11. `deploy/check.sh` fails if any has less than 14 days left,
   which would mean renewal has failed.
-- **Mail: none yet.** The domains have no mail (MX) records. Open decision: either add addresses,
-  or publish two records saying no mail comes from these domains, which stop forged
-  @verbalautopsy.org senders. They are TXT records in DreamHost's DNS page: `v=spf1 -all` on the
-  domain, and `v=DMARC1; p=reject;` on `_dmarc.<domain>`.
+- **Mail:** only verbalautopsy.org has mail; see "Mail" below.
+
+## Mail
+
+- **Three mailboxes** at DreamHost (Sam chose separate mailboxes over one inbox with aliases, for
+  the cleanest separation; his DreamHost plan includes unlimited mailboxes):
+
+  | Address | For | On the page |
+  |---|---|---|
+  | help@verbalautopsy.org | General help with AVA | Yes |
+  | info@verbalautopsy.org | General information about AVA and its related projects | Yes |
+  | issue@verbalautopsy.org | Reporting an issue (a problem, a mistake or a suggestion) | Yes |
+
+  Each is a mailbox with its own password, made in the panel under Mail, Manage Email. The
+  passwords are Sam's, kept in his password manager. When the issue system exists, it can take over
+  issue@ by reading that mailbox.
+- **Reading and sending:** in Apple Mail, one account per address (Mail, Add Account, Other Mail
+  Account), with the full address as the user name:
+  - incoming: `imap.dreamhost.com`, IMAP, SSL, port 993;
+  - outgoing: `smtp.dreamhost.com`, SSL, port 465.
+- **DNS records, added by DreamHost when the first mailbox was made:**
+  - the mail servers (MX): `mx1.dreamhost.com` and `mx2.dreamhost.com`;
+  - SPF: `v=spf1 mx include:netblocks.dreamhost.com include:relay.mailchannels.net -all`, which
+    lists the servers allowed to send as verbalautopsy.org;
+  - DKIM: the key at `dreamhost._domainkey`, which lets receivers check a signature on each message.
+
+  For several minutes after the mailboxes were made, DreamHost rewrote the domain's DNS more than
+  once, and SPF and DKIM briefly disappeared. Wait for its name servers to agree before testing.
+- **DMARC (to add):** a TXT record `_dmarc` with `v=DMARC1; p=quarantine;`. It tells receivers to
+  treat mail that fails SPF and DKIM while claiming to be from verbalautopsy.org as spam. Any other
+  service that will send as verbalautopsy.org (for example, the issue system's notifications) must
+  be set up for SPF and DKIM first, or its mail will be marked as spam.
+- **.com and .net send no mail.** Two TXT records on each say so, and stop forged senders:
+  `v=spf1 -all` on the domain, and `v=DMARC1; p=reject;` on `_dmarc` (to add).
+- **Tested 2026-12-11:**
+  - messages from one new address to all three, and from work@samclark.net to all three, all
+    arrived;
+  - still to test: delivery to an outside provider such as Gmail, with SPF, DKIM and DMARC shown
+    as PASS ("Show original").
+- **Spam:** the addresses are on the public page, so they will get spam. DreamHost filters it
+  (each address's junk settings are in the panel).
 
 ## SSH, and setting up a new Mac
 
@@ -176,7 +213,11 @@ on the server; to stop it, delete that line.
 - the logo, icons and social image load, with the right types;
 - 11 other forms of the address end, each by a 301 first, at the same path on
   https://verbalautopsy.org;
-- the certificates of all six names have at least 14 days left.
+- the certificates of all six names have at least 14 days left;
+- verbalautopsy.org's mail records (MX, SPF, DKIM) exist. DMARC and the "no mail" records of .com
+  and .net are shown as notes while missing. These checks ask each domain's own name server,
+  because resolvers can serve stale answers for minutes (Tailscale's and Cloudflare's both did on
+  2026-12-11).
 
 By hand, after a change people will see:
 - open the site on a computer and a phone, in light and dark mode;
@@ -196,11 +237,14 @@ By hand, after a change people will see:
   - the first page made;
   - publishing set up as a git push (bare repository and hook), with `git publish` and
     `deploy/check.sh`;
-  - first publish at 18:53 UTC (commit `61acb20`), with every check passing.
+  - first publish at 18:53 UTC (commit `61acb20`), with every check passing;
+  - mailboxes help@, info@ and issue@verbalautopsy.org made, tested, and listed on the page under
+    Contact.
 
 ## Still to do
 
-- **Mail:** addresses, or the two "no mail" records (above).
+- **Mail records:** DMARC for verbalautopsy.org, and the "no mail" records for .com and .net (see
+  "Mail"); then the outside delivery test.
 - **HSTS and other security headers.** HSTS tells browsers to use https for this domain always,
   even when someone types http. Explain it to Sam and let him decide before adopting it: once
   sent, browsers remember it for the time it names.
