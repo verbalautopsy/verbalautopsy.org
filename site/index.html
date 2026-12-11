@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVA: apply verbal autopsy</title>
+<meta name="description" content="AVA assigns causes of death from verbal autopsy interviews. In development: one program for the whole verbal autopsy workflow, which installs once and works offline.">
+<link rel="canonical" href="https://verbalautopsy.org/">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0B2E83">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://verbalautopsy.org/">
+<meta property="og:title" content="AVA: apply verbal autopsy">
+<meta property="og:description" content="Assigning causes of death from verbal autopsy interviews: one program for the whole workflow, in development.">
+<meta property="og:image" content="https://verbalautopsy.org/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The AVA logo: a hexagon with the words apply verbal autopsy">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --navy: #0B2E83; --sky: #8EC5FF; --orange: #FF7A1A;
+    --ground: #F4F8FF; --text: #1A2238; --muted: #4A5675; --rule: #D6E4FA;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ground: #081B4D; --text: #E8EEFA; --muted: #B4C3E3; --rule: #1E3A80; --navy: #CFE6FF; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--ground); color: var(--text);
+    font: 1.0625rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.5rem 2rem; }
+  .logo { display: block; width: 12rem; height: auto; margin: 0 auto 2rem; }
+  h1 { color: var(--navy); font-size: 2rem; line-height: 1.2; margin: 0 0 1rem; text-align: center; }
+  h1 span { display: block; font-size: 1.125rem; font-weight: 500; color: var(--muted); margin-top: .25rem; }
+  .lead { font-size: 1.1875rem; margin: 0 0 2.5rem; }
+  h2 { color: var(--navy); font-size: 1.1875rem; margin: 2rem 0 .75rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  ul { padding-left: 1.25rem; margin: 0; }
+  li { margin: 0 0 .75rem; }
+  li::marker { color: var(--orange); }
+  a { color: inherit; text-decoration-color: var(--sky); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  a:hover, a:focus { text-decoration-color: var(--orange); }
+  code { white-space: nowrap; font: .9375rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: 1rem; }
+  footer { max-width: 40rem; margin: 0 auto; padding: 1.5rem 1.5rem 3rem; color: var(--muted); font-size: .9375rem; border-top: 1px solid var(--rule); }
+  footer p { margin: 0 0 .5rem; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="logo.svg" width="520" height="600" alt="The AVA logo: a hexagon with the words apply verbal autopsy">
+  <h1>AVA <span>apply verbal autopsy</span></h1>
+  <p class="lead">AVA assigns causes of death from verbal autopsy (VA) interviews. It is in development: one program for the whole VA workflow, which installs once and works offline.</p>
+
+  <h2>What is coming</h2>
+  <ul>
+    <li><strong>One program</strong> for the work now done with the <a href="https://openva.net">openVA</a> software: reading VA data from the WHO 2012, 2016 and 2022 instruments, checking it, assigning causes with InterVA, InSilicoVA and the other established methods, calibrating the results, and summarising them in tables and graphs.</li>
+    <li><strong>A desktop app</strong> for Windows, macOS and Linux, with nothing else to install: no R, Java or Python.</li>
+    <li><strong>Packages for Python, R and Rust</strong>, for analysts who work in code.</li>
+    <li><strong>Open, versioned data</strong> behind every method (the instruments, the mappings between them, and the symptom&ndash;cause information), with a way for experts to propose and review corrections.</li>
+  </ul>
+
+  <h2>Available now</h2>
+  <p>AVA 0.0.1 provides the two standard measures of how well a VA method performs: CSMF accuracy and chance-corrected concordance. In Python: <code>pip install applyverbalautopsy</code>.</p>
+  <ul class="links">
+    <li><a href="https://github.com/verbalautopsy">Source code (GitHub)</a></li>
+    <li><a href="https://pypi.org/project/applyverbalautopsy/">Python (PyPI)</a></li>
+    <li><a href="https://crates.io/crates/applyverbalautopsy">Rust (crates.io)</a></li>
+    <li><a href="https://doi.org/10.5281/zenodo.25070919">Cite (DOI)</a></li>
+  </ul>
+</main>
+<footer>
+  <p>AVA is developed by Samuel J. Clark (The Ohio State University), maintainer of the openVA software. Contact: <a href="mailto:work@samclark.net">work@samclark.net</a>.</p>
+  <p>&copy; 2026 Samuel J. Clark. AVA&rsquo;s code is open source (GPL-3.0-or-later); the AVA name and logo identify the official project.</p>
+</footer>
+</body>
+</html>
