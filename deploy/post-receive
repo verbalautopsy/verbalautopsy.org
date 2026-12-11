@@ -47,6 +47,10 @@ while read -r _old new ref; do
     echo "verbalautopsy.org: dry run of $commit; nothing changed."
   else
     echo "$stamp $commit" >>"$backups/deploys.log"
-    echo "verbalautopsy.org: published $commit. Replaced or deleted files: ~/site-backups/$stamp/"
+    if [ -d "$backups/$stamp" ]; then
+      echo "verbalautopsy.org: published $commit. Replaced or deleted files: ~/site-backups/$stamp/"
+    else
+      echo "verbalautopsy.org: published $commit. No file was replaced or deleted."
+    fi
   fi
 done
