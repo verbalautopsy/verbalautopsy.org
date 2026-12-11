@@ -1,0 +1,3 @@
+# verbalautopsy.com and verbalautopsy.net: every address redirects permanently (301) to the same
+# path on https://verbalautopsy.org. Works once the domain is fully hosted with its own certificate.
+Redirect permanent / https://verbalautopsy.org/

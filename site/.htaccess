@@ -1,0 +1,6 @@
+# verbalautopsy.org: one address for every page, https://verbalautopsy.org/...
+# www.verbalautopsy.org and plain http both redirect there permanently (301), keeping the path.
+RewriteEngine On
+RewriteCond %{HTTP_HOST} !^verbalautopsy\.org$ [NC,OR]
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://verbalautopsy.org%{REQUEST_URI} [R=301,L]
