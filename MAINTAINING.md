@@ -196,7 +196,7 @@ By hand, after a change people will see:
   - the first page made;
   - publishing set up as a git push (bare repository and hook), with `git publish` and
     `deploy/check.sh`;
-  - first publish.
+  - first publish at 18:53 UTC (commit `61acb20`), with every check passing.
 
 ## Still to do
 
