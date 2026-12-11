@@ -4,9 +4,12 @@
 #   - https://verbalautopsy.org/ answers 200 with the AVA page; its logo and icons load;
 #   - every other form of the address (http, www, .com, .net) ends, by permanent (301) redirects,
 #     at the same path on https://verbalautopsy.org;
-#   - each domain's certificate is valid for at least 14 more days (Let's Encrypt renews at 30).
+#   - each domain's certificate is valid for at least 14 more days (Let's Encrypt renews at 30);
+#   - verbalautopsy.org's mail records exist (mail servers, SPF, DKIM), and the records that
+#     protect the domains from forged mail (DMARC; "no mail" on .com and .net) are noted if missing.
 #
-# Prints one line per check and exits 1 if any fails. ./publish runs it after every publish.
+# Prints one line per check and exits 1 if any required check fails. ./publish runs it after
+# every publish.
 
 set -uo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -15,6 +18,7 @@ site=https://verbalautopsy.org
 failures=0
 pass() { printf '  ok    %s\n' "$1"; }
 fail() { printf '  FAIL  %s\n' "$1"; failures=$((failures + 1)); }
+note() { printf '  note  %s\n' "$1"; }
 
 # expect <url> <status> [content-type prefix] [text the body must contain]
 expect() {
@@ -80,6 +84,29 @@ echo "Certificates"
 for host in verbalautopsy.org www.verbalautopsy.org verbalautopsy.com www.verbalautopsy.com \
   verbalautopsy.net www.verbalautopsy.net; do
   certificate "$host"
+done
+
+# record <required|advised> <label> <type> <name> <text the record must contain>
+record() {
+  local level=$1 label=$2 type=$3 name=$4 text=$5 got
+  got=$(dig +short "$type" "$name" | tr '\n' ' ')
+  if [[ $got == *"$text"* ]]; then
+    pass "$label"
+  elif [ "$level" = required ]; then
+    fail "$label: $type $name has no \"$text\" (found: ${got:-nothing})"
+  else
+    note "$label: not set yet ($type $name should contain \"$text\")"
+  fi
+}
+
+echo "Mail"
+record required "verbalautopsy.org: mail servers (MX)" MX verbalautopsy.org "mx"
+record required "verbalautopsy.org: SPF" TXT verbalautopsy.org "v=spf1"
+record required "verbalautopsy.org: DKIM" TXT dreamhost._domainkey.verbalautopsy.org "v=DKIM1"
+record advised "verbalautopsy.org: DMARC" TXT _dmarc.verbalautopsy.org "v=DMARC1"
+for domain in verbalautopsy.com verbalautopsy.net; do
+  record advised "$domain: no mail (SPF)" TXT "$domain" "v=spf1 -all"
+  record advised "$domain: no mail (DMARC)" TXT "_dmarc.$domain" "p=reject"
 done
 
 if [ "$failures" -gt 0 ]; then
