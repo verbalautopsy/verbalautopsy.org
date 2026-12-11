@@ -15,23 +15,13 @@ http redirect there permanently (301), keeping the path.
 
 ## Changing the site
 
-Publishing is a git push, as for samclark.net. The repository has two remotes: `origin` (GitHub)
-and `live`, a bare repository on the server whose hook publishes every push to `main`.
+1. Edit the files in `site/`; preview by opening `site/index.html` in a browser.
+2. Commit on `main`.
+3. `git publish`: pushes to GitHub and to the server, whose hook puts the files live, then checks
+   every address. `./publish --dry-run` shows what would change.
 
-1. Edit the files in `site/` (one page for now: `site/index.html`). To preview, open
-   `site/index.html` in a browser.
-2. Commit, then push to GitHub: `git push`.
-3. Publish: `git push live main`. To see first what will change on the live site:
-   `git fetch live && git diff --stat live/main main`.
-
-The hook (`deploy/post-receive`) copies `site/` to verbalautopsy.org and `redirect/` to .com and
-.net. It never loses a file: everything a push replaces or deletes on the server is moved to
-`~/site-backups/<time>/` there, and `~/site-backups/deploys.log` records which commit went live
-when. Pushes to other branches are stored, not published.
-
-Setting up a new Mac, or changing the hook: run `deploy/install-hook.sh`. It makes the server's
-repository if it is missing, installs the hook and adds the `live` remote. It needs the
-`verbalautopsy.org` entry in `~/.ssh/config` and its key.
+Everything else (how publishing works, undoing a change, the server, the domains, certificates,
+setting up a new Mac, checks, history) is in [MAINTAINING.md](MAINTAINING.md).
 
 ## Licence
 

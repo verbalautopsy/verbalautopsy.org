@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# publish: put the committed site live, in one step.
+#
+#   1. git push origin main   GitHub, the public record
+#   2. git push live main     the server; its hook (deploy/post-receive) copies the files live
+#   3. deploy/check.sh        checks every address, redirect, page and certificate
+#
+# Usage (from anywhere in the repository):
+#   git publish              the same as ./publish (the alias is made by deploy/setup.sh)
+#   ./publish                show what will change on the live site, publish, check
+#   ./publish --dry-run      show what would change; publish nothing
+#
+# It publishes only a clean main branch, so the live site always matches a commit on GitHub.
+
+set -euo pipefail
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"  # editors run scripts without the login PATH
+cd "$(dirname "$0")"
+
+mode=publish
+case "${1:-}" in
+  "") ;;
+  --dry-run) mode=dry ;;
+  *) echo "usage: ./publish [--dry-run]" >&2; exit 2 ;;
+esac
+
+problems=()
+branch="$(git symbolic-ref --short -q HEAD || echo "(no branch)")"
+[ "$branch" = main ] || problems+=("you are on $branch, not main")
+[ -z "$(git status --porcelain)" ] || problems+=("there are uncommitted changes (git status)")
+if [ ${#problems[@]} -gt 0 ]; then
+  for p in "${problems[@]}"; do echo "publish: $p." >&2; done
+  [ "$mode" = dry ] || exit 1
+fi
+
+git fetch -q live
+echo "Changes on the live site (commit $(git rev-parse --short HEAD)):"
+if git rev-parse -q --verify refs/remotes/live/main >/dev/null; then
+  if [ -z "$(git diff --name-only refs/remotes/live/main HEAD -- site redirect)" ]; then
+    echo "  none in site/ or redirect/"
+  else
+    git --no-pager diff --stat refs/remotes/live/main HEAD -- site redirect
+  fi
+else
+  echo "  first publish: every file in site/ and redirect/"
+fi
+[ "$mode" = dry ] && exit 0
+
+echo "--- 1. GitHub"
+git push origin main
+echo "--- 2. live site"
+git push live main
+echo "--- 3. checks"
+deploy/check.sh
