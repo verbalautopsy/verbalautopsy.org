@@ -17,12 +17,12 @@ mkdir -p "$backups"
 zero=0000000000000000000000000000000000000000
 
 while read -r _old new ref; do
-  if [ "$ref" != refs/heads/main ]; then
-    echo "verbalautopsy.org: $ref stored; only main is published."
+  if [ "$new" = "$zero" ]; then
+    echo "verbalautopsy.org: $ref deleted here; the live site is unchanged."
     continue
   fi
-  if [ "$new" = "$zero" ]; then
-    echo "verbalautopsy.org: main deleted here; the live site is unchanged."
+  if [ "$ref" != refs/heads/main ]; then
+    echo "verbalautopsy.org: $ref stored; only main is published."
     continue
   fi
 
