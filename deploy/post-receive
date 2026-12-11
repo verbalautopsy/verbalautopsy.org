@@ -1,0 +1,52 @@
+#!/bin/sh
+# post-receive hook for verbalautopsy.org: a push to main publishes the site.
+#
+#   site/      ->  ~/verbalautopsy.org/                          https://verbalautopsy.org
+#   redirect/  ->  ~/verbalautopsy.com/ and ~/verbalautopsy.net/  (redirect to verbalautopsy.org)
+#
+# Every file a push replaces or deletes is moved to ~/site-backups/<time>/<folder>/, and each
+# publish is logged in ~/site-backups/deploys.log. Pushes to other branches are stored, not
+# published. With DRY_RUN=1 in the environment it shows what would change and changes nothing.
+#
+# Lives in ~/verbalautopsy.org.git/hooks/ on the server; its source is deploy/post-receive in the
+# repository verbalautopsy/verbalautopsy.org. Installed with deploy/install-hook.sh.
+
+set -eu
+backups="$HOME/site-backups"
+mkdir -p "$backups"
+zero=0000000000000000000000000000000000000000
+
+while read -r _old new ref; do
+  if [ "$ref" != refs/heads/main ]; then
+    echo "verbalautopsy.org: $ref stored; only main is published."
+    continue
+  fi
+  if [ "$new" = "$zero" ]; then
+    echo "verbalautopsy.org: main deleted here; the live site is unchanged."
+    continue
+  fi
+
+  commit=$(git rev-parse --short "$new")
+  stamp=$(date -u +%Y%m%d-%H%M%SZ)
+  tmp=$(mktemp -d)
+  git archive "$new" site redirect | tar -x -C "$tmp"
+
+  for pair in site:verbalautopsy.org redirect:verbalautopsy.com redirect:verbalautopsy.net; do
+    src=${pair%%:*}
+    dest=${pair#*:}
+    echo "--- $dest"
+    # .dh-diag is DreamHost's; .well-known is used when the certificates renew.
+    rsync -rlpc --itemize-changes --delete --chmod=D755,F644 \
+      --exclude=/.dh-diag --exclude=/.well-known/ \
+      --backup --backup-dir="$backups/$stamp/$dest" ${DRY_RUN:+--dry-run} \
+      "$tmp/$src/" "$HOME/$dest/"
+  done
+  rm -rf "$tmp"
+
+  if [ -n "${DRY_RUN:-}" ]; then
+    echo "verbalautopsy.org: dry run of $commit; nothing changed."
+  else
+    echo "$stamp $commit" >>"$backups/deploys.log"
+    echo "verbalautopsy.org: published $commit. Replaced or deleted files: ~/site-backups/$stamp/"
+  fi
+done
