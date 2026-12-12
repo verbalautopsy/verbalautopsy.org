@@ -241,7 +241,8 @@ By hand, after a change people will see:
   - first publish at 18:53 UTC (commit `61acb20`), with every check passing;
   - mailboxes help@, info@ and issue@verbalautopsy.org made, tested, and listed on the page under
     Contact.
-- **2026-12-12:** the page says AVA is coming in 2027 (Sam).
+- **2026-12-12:** the page says AVA is coming in 2027, and that 0.0.1 is a first release that sets
+  up AVA's code and package repositories (Sam).
 
 ## Still to do
 
