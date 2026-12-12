@@ -204,7 +204,8 @@ on the server; to stop it, delete that line.
 - **Links:** relative, so the page previews from disk. The canonical address and `og:image` are
   absolute, as they must be.
 - **The wording** was agreed with Sam on 2026-12-11. The footer calls him "leader of the openVA
-  Team".
+  Team". On 2026-12-12 Sam asked for the page to say that AVA is coming in 2027 (the opening
+  paragraph, the heading over the list, and both descriptions).
 
 ## Checks
 
@@ -240,6 +241,7 @@ By hand, after a change people will see:
   - first publish at 18:53 UTC (commit `61acb20`), with every check passing;
   - mailboxes help@, info@ and issue@verbalautopsy.org made, tested, and listed on the page under
     Contact.
+- **2026-12-12:** the page says AVA is coming in 2027 (Sam).
 
 ## Still to do
 
