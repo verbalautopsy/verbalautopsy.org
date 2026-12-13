@@ -87,7 +87,7 @@ of the repository feed three web folders, and every replaced or deleted file is 
 - **DreamHost shared hosting.** One DreamHost user hosts all three domains and has SSH access.
   It is separate from the samclark.net and openva.net users, so a problem in one site cannot
   touch the others. The user's name and the server's name are in the private project notes
-  (`docs/decisions.md` in Sam's openva-rust repository), not here.
+  (`docs/decisions.md` in the private ava-dev repository), not here.
 - **Reached as `ssh verbalautopsy.org`,** an entry in `~/.ssh/config` with its own key (below).
 - **Home folder:**
 
